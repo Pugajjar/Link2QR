@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link2QR</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0d0d0d;
+      color: white;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Logo */
+    .logo {
+      position: absolute;
+      top: 20px;
+      left: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo img {
+      height: 40px;
+      width: 40px;
+      border-radius: 50%;
+    }
+
+    .logo span {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #00aaff;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      margin-bottom: 25px;
+      color: #00aaff;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .container {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 25px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 95%;
+      max-width: 700px;
+      box-shadow: 0 0 25px rgba(0, 170, 255, 0.1);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 25px;
+      background: #111;
+      border-radius: 50px;
+      border: 1px solid #333;
+      padding: 5px;
+    }
+
+    .input-box input {
+      flex: 1;
+      padding: 15px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 50px;
+      background: transparent;
+      color: #fff;
+      outline: none;
+    }
+
+    .input-box button {
+      background: #007bff;
+      border: none;
+      color: white;
+      font-size: 1.3rem;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-box button:hover {
+      background: #0099ff;
+      transform: scale(1.1);
+    }
+
+    .options {
+      width: 100%;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .options select {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #111;
+      color: #fff;
+      outline: none;
+    }
+
+    .qr-box {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 270px;
+      height: 270px;
+      margin-bottom: 15px;
+    }
+
+    .save-btn {
+      background: #007bff;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .save-btn:hover {
+      background: #0099ff;
+      transform: scale(1.05);
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #666;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Logo -->
+  <div class="logo">
+    <img src="logo.png" alt="Parthiv Gajjar" />
+  </div>
+
+  <h1>Link2QR</h1>
+
+  <div class="container">
+    <div class="input-box">
+      <input type="text" id="linkInput" placeholder="Paste Link Here..." />
+      <button id="generateBtn">➜</button>
+    </div>
+
+    <div class="options">
+      <select id="qrStyle">
+        <option value="default">Default QR</option>
+        <option value="rounded">Rounded QR</option>
+        <option value="colorful">Colorful QR</option>
+        <option value="gradient">Gradient QR</option>
+      </select>
+    </div>
+
+    <div class="qr-box" id="qrBox"></div>
+    <button class="save-btn" id="saveBtn">Save QR as PNG</button>
+  </div>
+
+  <footer>© 2025 Link2QR | Powered by CodeWeed</footer>
+
+  <!-- QR Code Styling library -->
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+  <script>
+    const qrBox = document.getElementById("qrBox");
+    const linkInput = document.getElementById("linkInput");
+    const generateBtn = document.getElementById("generateBtn");
+    const qrStyle = document.getElementById("qrStyle");
+    const saveBtn = document.getElementById("saveBtn");
+
+    let qrCode = new QRCodeStyling({
+      width: 270,
+      height: 270,
+      data: "",
+      dotsOptions: { color: "#ffffff", type: "square" },
+      backgroundOptions: { color: "#111" },
+    });
+
+    qrCode.append(qrBox);
+
+    generateBtn.addEventListener("click", () => {
+      const url = linkInput.value.trim();
+      if (!url) {
+        alert("Please paste a valid link!");
+        return;
+      }
+
+      const style = qrStyle.value;
+      let options = {
+        data: url,
+        dotsOptions: {},
+        backgroundOptions: { color: "#111" }
+      };
+
+      if (style === "rounded") {
+        options.dotsOptions = { color: "#00aaff", type: "rounded" };
+      } else if (style === "colorful") {
+        const randomColor = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        options.dotsOptions = { color: randomColor, type: "dots" };
+      } else if (style === "gradient") {
+        options.dotsOptions = {
+          gradient: {
+            type: "linear",
+            rotation: 45,
+            colorStops: [
+              { offset: 0, color: "#00aaff" },
+              { offset: 1, color: "#ff00aa" }
+            ]
+          }
+        };
+      } else {
+        options.dotsOptions = { color: "#ffffff", type: "square" };
+      }
+
+      qrCode.update(options);
+    });
+
+    // Save QR as PNG
+    saveBtn.addEventListener("click", () => {
+      qrCode.download({ name: "Link2QR_Code", extension: "png" });
+    });
+  </script>
+</body>
+</html>
